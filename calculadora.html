@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora com Som</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+    }
+
+    .calculadora {
+      width: 300px;
+      background: #222;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .display {
+      width: 100%;
+      height: 60px;
+      background: #000;
+      color: #fff;
+      text-align: right;
+      font-size: 2em;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+
+    .botoes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 60px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .numero {
+      background: #333;
+      color: #fff;
+    }
+
+    .operador {
+      background: #ff9500;
+      color: #fff;
+    }
+
+    .igual {
+      background: #34c759;
+      grid-column: span 2;
+    }
+
+    .limpar {
+      background: #ff3b30;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calculadora">
+    <div class="display" id="display">0</div>
+    <div class="botoes">
+      <button class="limpar" onclick="clicar('C')">C</button>
+      <button class="operador" onclick="clicar('/')">/</button>
+      <button class="operador" onclick="clicar('*')">*</button>
+      <button class="operador" onclick="clicar('-')">-</button>
+      <button class="numero" onclick="clicar('7')">7</button>
+      <button class="numero" onclick="clicar('8')">8</button>
+      <button class="numero" onclick="clicar('9')">9</button>
+      <button class="operador" onclick="clicar('+')">+</button>
+      <button class="numero" onclick="clicar('4')">4</button>
+      <button class="numero" onclick="clicar('5')">5</button>
+      <button class="numero" onclick="clicar('6')">6</button>
+      <button class="igual" onclick="clicar('=')">=</button>
+      <button class="numero" onclick="clicar('1')">1</button>
+      <button class="numero" onclick="clicar('2')">2</button>
+      <button class="numero" onclick="clicar('3')">3</button>
+      <button class="numero" onclick="clicar('0')" style="grid-column: span 2;">0</button>
+      <button class="numero" onclick="clicar('.')">.</button>
+    </div>
+  </div>
+
+  <script>
+    let display = document.getElementById("display");
+    let expressao = "";
+
+    // Função de beep via Web Audio API
+    function tocarSom() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(440, ctx.currentTime); // frequência do beep
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.1); // duração 0.1s
+      o.stop(ctx.currentTime + 0.1);
+    }
+
+    function clicar(valor) {
+      tocarSom(); // beep garantido no clique
+      if (valor === 'C') {
+        expressao = "";
+        display.innerText = "0";
+      } else if (valor === '=') {
+        try {
+          expressao = eval(expressao).toString();
+          display.innerText = expressao;
+        } catch {
+          display.innerText = "Erro";
+          expressao = "";
+        }
+      } else {
+        if (display.innerText === "0" && !isNaN(valor)) {
+          expressao = valor;
+        } else {
+          expressao += valor;
+        }
+        display.innerText = expressao;
+      }
+    }
+  </script>
+</body>
+
+</html>
